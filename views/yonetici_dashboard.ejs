@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Yönetici Paneli</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">İK Sistemi | Yönetici Raporları</div>
+        <div class="nav-links">
+            <a href="/yonetici">Raporlar / Anasayfa</a>
+            <a href="/yonetici/adaylar">Aday Yönetimi (Tümü)</a>
+            <span style="margin-left: 1rem; margin-right: 1rem;"><%= user.Ad %> <%= user.Soyad %> (Yönetici)</span>
+            <a href="/logout">Çıkış Yap</a>
+        </div>
+    </nav>
+    <div class="dashboard-container">
+        
+        <div class="grid mb-3">
+            <div class="glass-container">
+                <h3 style="color:var(--primary-color);">Birimlere Göre İş İlanı Başvuru Yoğunluğu</h3>
+                <p class="text-muted mb-2">Hangi ilana kaç kişi başvurdu?</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Birim</th>
+                                <th>Pozisyon</th>
+                                <th>Toplam Başvuru</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% rapor1.forEach(r => { %>
+                            <tr>
+                                <td><%= r.BirimAdi %></td>
+                                <td><%= r.PozisyonAdi %></td>
+                                <td><span style="font-size: 1.2rem; font-weight: 700; color: var(--text-main);"><%= r.Toplam_Basvuru %></span></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-container">
+                <h3 style="color:var(--success);">Başarılı Aday İstatistikleri</h3>
+                <p class="text-muted mb-2">Mülakat ortalaması 70 ve üzeri olan adaylar</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>Girdiği Mülakat</th>
+                                <th>Projeksiyon (Ortalama Puan)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% rapor2.forEach(r => { %>
+                            <tr>
+                                <td><%= r.Ad %> <%= r.Soyad %></td>
+                                <td><%= r.Girilen_Mulakat_Sayisi %></td>
+                                <td><span class="badge badge-success" style="font-size: 0.9rem;"><%= Math.round(r.Ortalama_Puan * 10) / 10 %> Puan</span></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

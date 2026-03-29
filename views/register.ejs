@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Yeni Aday Kaydı</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="center-wrapper">
+        <div class="glass-container auth-box" style="max-width: 500px;">
+            <h2 class="text-center mb-2">Aday Kayıt Formu</h2>
+            <form action="/register" method="POST">
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Ad</label>
+                        <input type="text" name="ad" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Soyad</label>
+                        <input type="text" name="soyad" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>TC Kimlik No</label>
+                    <input type="text" name="tcno" maxlength="11" required>
+                </div>
+                <div class="form-group">
+                    <label>E-Posta</label>
+                    <input type="email" name="eposta" required>
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" name="sifre" required>
+                </div>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="text" name="telefon">
+                    </div>
+                    <div class="form-group">
+                        <label>Tecrübe (Yıl)</label>
+                        <input type="number" name="tecrube" value="0" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>CV Linki</label>
+                    <input type="url" name="cv_yolu" placeholder="https://..." required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mb-2">Kaydı Tamamla</button>
+                <div class="text-center">
+                    <a href="/login">Giriş sayfasına dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

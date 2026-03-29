@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Aday Paneli</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">İK Sistemi | Aday Portalı</div>
+        <div class="nav-links">
+            <span style="margin-right: 1rem;"><%= user.Ad %> <%= user.Soyad %></span>
+            <a href="/logout">Çıkış Yap</a>
+        </div>
+    </nav>
+    <div class="dashboard-container">
+        <h3>Açık İş İlanları</h3>
+        <div class="grid mb-3">
+            <% ilanlar.forEach(ilan => { %>
+                <div class="card">
+                    <h4><%= ilan.PozisyonAdi %></h4>
+                    <p class="text-muted"><%= ilan.BirimAdi %></p>
+                    <p class="text-muted mb-2"><small>Bitiş: <%= ilan.BitisTarihi %></small></p>
+                    <form action="/aday/basvuru" method="POST" enctype="multipart/form-data" style="margin-top: 10px;">
+                        <input type="hidden" name="adayId" value="<%= adayId %>">
+                        <input type="hidden" name="ilanId" value="<%= ilan.IlanID %>">
+                        
+                        <div style="margin-bottom: 5px;">
+                            <label><small>CV Yükle (Zorunlu):</small></label><br>
+                            <input type="file" name="cv" accept=".pdf,.doc,.docx" required style="font-size: 12px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <input type="checkbox" name="kvkk" id="kvkk_<%= ilan.IlanID %>" required>
+                            <label for="kvkk_<%= ilan.IlanID %>"><small>KVKK Metnini okudum/onaylıyorum.</small></label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-sm">Başvur</button>
+                        <a href="/aday/ilan/<%= ilan.IlanID %>" class="btn btn-secondary btn-sm" style="text-decoration: none; padding: 5px 10px; color: white;">İlan Detayı</a>
+                    </form>
+                </div>
+            <% }) %>
+            <% if(ilanlar.length === 0) { %>
+                <p class="text-muted">Şu an aktif bir iş ilanı bulunmamaktadır.</p>
+            <% } %>
+        </div>
+
+        <h3>Başvurularım ve Mülakat Durumları</h3>
+        <div class="glass-container">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Başvuru Tarihi</th>
+                            <th>Pozisyon</th>
+                            <th>Statü</th>
+                            <th>Mülakat Tarihi & Mekan</th>
+                            <th>Mülakat Yanıtı</th>
+                            <th>Puan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% basvurular.forEach(b => { %>
+                        <tr>
+                            <td><%= b.BasvuruTarihi.split(' ')[0] %></td>
+                            <td><%= b.PozisyonAdi %></td>
+                            <td>
+                                <% if(b.Statu === 'Beklemede') { %>
+                                    <span class="badge badge-pending"><%= b.Statu %></span>
+                                <% } else { %>
+                                    <span class="badge badge-success"><%= b.Statu %></span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <%= b.TarihSaat ? b.TarihSaat.replace('T', ' ') : '-' %><br>
+                                <small><%= b.Mekan ? b.Mekan : '' %></small>
+                            </td>
+                            <td>
+                                <% if(b.TarihSaat && b.AdayDurumu === 'Beklemede') { %>
+                                    <form action="/aday/mulakat/yanit" method="POST" style="display:inline-block;">
+                                        <input type="hidden" name="mulakatId" value="<%= b.MulakatID %>">
+                                        <input type="hidden" name="yanit" value="Kabul Edildi">
+                                        <button type="submit" class="btn btn-sm btn-success" style="background:#28a745; color:white; border:none; padding:3px 6px;">Kabul Et</button>
+                                    </form>
+                                    <form action="/aday/mulakat/yanit" method="POST" style="display:inline-block;">
+                                        <input type="hidden" name="mulakatId" value="<%= b.MulakatID %>">
+                                        <input type="hidden" name="yanit" value="Reddedildi">
+                                        <button type="submit" class="btn btn-sm btn-danger" style="background:#dc3545; color:white; border:none; padding:3px 6px;">Reddet</button>
+                                    </form>
+                                <% } else if(b.AdayDurumu) { %>
+                                    <%= b.AdayDurumu %>
+                                <% } else { %>
+                                    -
+                                <% } %>
+                            </td>
+                            <td><%= b.Puan !== null && b.Puan !== undefined ? b.Puan : '-' %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% if(basvurular.length === 0) { %>
+                    <p class="text-center mt-2 text-muted">Henüz bir başvurunuz bulunmuyor.</p>
+                <% } %>
+            </div>
+        </div>
+        
+        <h3 style="margin-top: 30px;">Bana Gelen İş Teklifleri</h3>
+        <div class="glass-container">
+            <div class="table-responsive">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #ddd; text-align: left;">
+                            <th>Pozisyon</th>
+                            <th>Teklif İçeriği</th>
+                            <th>Tarih</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(typeof teklifler !== 'undefined' && teklifler.length > 0) { %>
+                            <% teklifler.forEach(t => { %>
+                            <tr style="border-bottom: 1px solid #ddd;">
+                                <td><%= t.PozisyonAdi %></td>
+                                <td><%= t.Icerik %></td>
+                                <td><%= t.Tarih.split(' ')[0] %></td>
+                                <td><strong><%= t.Durum %></strong></td>
+                                <td>
+                                    <% if(t.Durum === 'Beklemede') { %>
+                                        <form action="/aday/teklif/yanit" method="POST" style="display:inline-block;">
+                                            <input type="hidden" name="teklifId" value="<%= t.TeklifID %>">
+                                            <input type="hidden" name="yanit" value="Kabul Edildi">
+                                            <button type="submit" class="btn btn-sm btn-success" style="background:#28a745; color:white; border:none; padding:3px 6px; cursor:pointer;">Kabul Et</button>
+                                        </form>
+                                        <form action="/aday/teklif/yanit" method="POST" style="display:inline-block;">
+                                            <input type="hidden" name="teklifId" value="<%= t.TeklifID %>">
+                                            <input type="hidden" name="yanit" value="Reddedildi">
+                                            <button type="submit" class="btn btn-sm btn-danger" style="background:#dc3545; color:white; border:none; padding:3px 6px; cursor:pointer;">Reddet</button>
+                                        </form>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr><td colspan="5" class="text-center text-muted" style="padding: 10px;">Henüz bir teklif almadınız.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

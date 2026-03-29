@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>İlan Detayları</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 20px; }
+        h1, h2, h3 { color: #333; }
+        .details p { line-height: 1.6; }
+        .btn { display: inline-block; padding: 10px 15px; color: white; background: #007bff; text-decoration: none; border-radius: 5px; }
+        .btn:hover { background: #0056b3; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .requirements { background: #e9ecef; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>İlan Detayı: <%= ilan.PozisyonAdi %></h2>
+            <a href="/aday" class="btn btn-secondary">Dashboard'a Dön</a>
+        </div>
+        
+        <div class="details">
+            <p><strong>Birim:</strong> <%= ilan.BirimAdi %></p>
+            <p><strong>Yayın Tarihi:</strong> <%= ilan.YayinTarihi %></p>
+            <p><strong>Bitiş Tarihi:</strong> <%= ilan.BitisTarihi %></p>
+            
+            <div class="requirements">
+                <h3>Gereksinimler:</h3>
+                <p><%= ilan.Gereksinimler ? ilan.Gereksinimler : 'Belirtilmemiş' %></p>
+            </div>
+            
+            <br>
+            <h3>Bu İlana Başvur</h3>
+            <form action="/aday/basvuru" method="POST" enctype="multipart/form-data" style="margin-top: 15px;">
+                <input type="hidden" name="adayId" value="<%= user.KisiID %>"> <!-- Bu view'e session user geliyor, adayId'yi controller'da cozuyoruz ya da aday_dashboard'dan yolluyoruz. Wait, controller adayId degil KisiID biliyor. -->
+                <!-- Aslinda server.js icinde /aday/basvuru endpoint'i adayId bekliyor. Biz burada controller'da bulmuyoruz. AdayId dashboard'da vardi. -->
+                <p>Başvuruyu Dashboard sayfasından veya buraya adayId'yi ekleyerek yapabilirsiniz. En iyisi dashboard'a yönlendirmek.</p>
+                <a href="/aday" class="btn">Başvuruyu Dashboard'dan Yap</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

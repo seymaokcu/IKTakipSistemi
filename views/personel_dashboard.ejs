@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Personel Paneli</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">İK Sistemi | İnsan Kaynakları Portalı</div>
+        <div class="nav-links">
+            <a href="/personel">Dashboard</a>
+            <a href="/personel/adaylar">Aday Yönetimi</a>
+            <span style="margin-left: 1rem; margin-right: 1rem;"><%= user.Ad %> <%= user.Soyad %></span>
+            <a href="/logout">Çıkış Yap</a>
+        </div>
+    </nav>
+    <div class="dashboard-container">
+        
+        <div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
+            <!-- Birim Ekle -->
+            <div class="glass-container" style="flex: 1; min-width: 300px; padding: 15px;">
+                <h4>Yeni Birim Ekle</h4>
+                <form action="/personel/birim-ekle" method="POST" style="display:flex; gap:10px; margin-top: 10px;">
+                    <input type="text" name="birimAdi" placeholder="Birim Adı" required style="flex: 1; padding: 5px;">
+                    <button type="submit" class="btn btn-primary btn-sm">Ekle</button>
+                </form>
+            </div>
+
+            <!-- İlan Ekle -->
+            <div class="glass-container" style="flex: 2; min-width: 300px; padding: 15px;">
+                <h4>Yeni İlan Ekle</h4>
+                <form action="/personel/ilan-ekle" method="POST" style="display:flex; flex-direction:column; gap:10px; margin-top: 10px;">
+                    <div style="display:flex; gap:10px;">
+                        <select name="birimId" required style="flex: 1; padding: 5px;">
+                            <option value="">Birim Seçin</option>
+                            <% if(typeof birimler !== 'undefined') { birimler.forEach(b => { %>
+                                <option value="<%= b.BirimID %>"><%= b.BirimAdi %></option>
+                            <% }) } %>
+                        </select>
+                        <input type="text" name="pozisyonAdi" placeholder="Pozisyon Adı" required style="flex: 1; padding: 5px;">
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" name="gereksinimler" placeholder="Gereksinimler" style="flex: 2; padding: 5px;">
+                        <input type="date" name="bitisTarihi" required style="flex: 1; padding: 5px;">
+                        <button type="submit" class="btn btn-primary btn-sm">İlan Yayınla</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Mevcut İlanlar -->
+            <div class="glass-container" style="flex: 1; min-width: 300px; padding: 15px; max-height: 200px; overflow-y: auto;">
+                <h4>Aktif İlanları Yönet</h4>
+                <ul style="list-style: none; padding: 0; margin-top: 10px;">
+                    <% if(typeof ilanlar !== 'undefined') { ilanlar.forEach(i => { %>
+                        <li style="display:flex; justify-content:space-between; margin-bottom: 5px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                            <span><small><%= i.PozisyonAdi %></small></span>
+                            <form action="/personel/ilan-sil" method="POST" style="margin:0;">
+                                <input type="hidden" name="ilanId" value="<%= i.IlanID %>">
+                                <button type="submit" class="btn btn-danger btn-sm" style="background:#dc3545; color:white; border:none; padding:2px 5px; font-size: 0.8rem;">Sil</button>
+                            </form>
+                        </li>
+                    <% }) } %>
+                </ul>
+            </div>
+        </div>
+        <h3>Mülakat Bekleyen Başvurular</h3>
+        <div class="glass-container mb-3">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>Pozisyon</th>
+                            <th>Başvuru Tarihi</th>
+                            <th>CV</th>
+                            <th>Statü</th>
+                            <th>İşlem (Mülakat Tarihi Seç)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% basvurular.filter(b => b.Statu !== 'Mülakat Planlandı').forEach(b => { %>
+                        <tr>
+                            <td><%= b.Ad %> <%= b.Soyad %></td>
+                            <td><%= b.PozisyonAdi %></td>
+                            <td><%= b.BasvuruTarihi.split(' ')[0] %></td>
+                            <td><a href="<%= b.CV_Yolu %>" target="_blank">📄 CV</a></td>
+                            <td><span class="badge badge-pending"><%= b.Statu %></span></td>
+                            <td>
+                                <form action="/personel/mulakat" method="POST" style="display:flex; flex-direction:column; gap:0.5rem;">
+                                    <input type="hidden" name="basvuruId" value="<%= b.BasvuruID %>">
+                                    <input type="hidden" name="personelId" value="<%= personelId %>">
+                                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                                        <input type="datetime-local" name="tarihSaat" required style="width:140px; padding:0.4rem; font-size:12px;">
+                                        <input type="text" name="mekan" placeholder="Mekan/Adres" required style="width:120px; padding:0.4rem; font-size:12px;">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">Mülakat Ata</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h3>Bana Atanan Mülakatlar (Puanlama Bekleyen / Tamamlanan)</h3>
+        <div class="glass-container">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aday</th>
+                            <th>Pozisyon</th>
+                            <th>Tarih</th>
+                            <th>Mevcut Puan</th>
+                            <th>Puanla / Güncelle</th>
+                            <th>Teklif Gönder</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% mulakatlar.forEach(m => { %>
+                        <tr>
+                            <td><%= m.Ad %> <%= m.Soyad %></td>
+                            <td><%= m.PozisyonAdi %></td>
+                            <td><%= m.TarihSaat.replace('T', ' ') %></td>
+                            <td>
+                                <% if (m.Puan !== null) { %>
+                                    <strong><%= m.Puan %></strong>
+                                <% } else { %>
+                                    <span class="text-muted">Bekliyor</span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <form action="/personel/puanla" method="POST" style="display:flex; gap:0.5rem; align-items:center;">
+                                    <input type="hidden" name="mulakatId" value="<%= m.MulakatID %>">
+                                    <input type="number" name="puan" max="100" min="0" placeholder="Puan" value="<%= m.Puan !== null ? m.Puan : '' %>" style="width: 60px; padding:0.4rem;" required>
+                                    <input type="text" name="notlar" placeholder="Notlar.." value="<%= m.Notlar ? m.Notlar : '' %>" style="width: 100px; padding:0.4rem;" required>
+                                    <button type="submit" class="btn btn-success btn-sm" style="background:var(--success); border:none; padding:0.4rem 0.6rem; border-radius:3px; color:white;">Kaydet</button>
+                                </form>
+                            </td>
+                            <td>
+                                <% if (m.Puan !== null && m.Puan >= 70) { %>
+                                    <form action="/personel/teklif" method="POST" style="display:flex; gap:0.5rem; align-items:center;">
+                                        <input type="hidden" name="basvuruId" value="<%= m.BasvuruID %>">
+                                        <input type="text" name="icerik" placeholder="Teklif, Ücret..." required style="width:110px; padding: 0.4rem; font-size:12px;">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="padding:0.4rem 0.6rem; font-size:12px;">Gönder</button>
+                                    </form>
+                                <% } else if (m.Puan !== null) { %>
+                                    <small class="text-muted">Puan yetersiz</small>
+                                <% } else { %>
+                                    -
+                                <% } %>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

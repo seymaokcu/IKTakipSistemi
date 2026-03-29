@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Yap - İK Sistemi</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="center-wrapper">
+        <div class="glass-container auth-box">
+            <h2 class="text-center mb-2">İK Takip Sistemi Giriş</h2>
+            <% if (error) { %>
+                <div class="error-msg"><%= error %></div>
+            <% } %>
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label>TC Kimlik No (11 Hane)</label>
+                    <input type="text" name="tcno" maxlength="11" required>
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" name="sifre" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mb-3">Giriş Yap</button>
+            </form>
+            <div class="text-center text-muted">
+                <p>Aday girişi için <a href="/register">Kayıt Ol</a></p>
+                <p class="mt-2" style="font-size: 0.8rem;">Hazır Hesaplar:</p>
+                <p class="mt-1" style="font-size: 0.8rem;">Aday: 10000000001 / 123</p>
+                <p style="font-size: 0.8rem;">İK Personeli: 10000000002 / 123</p>
+                <p style="font-size: 0.8rem;">Yönetici: 10000000004 / 123</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
